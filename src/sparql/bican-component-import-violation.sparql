@@ -1,0 +1,11 @@
+# Fail if a CL import still says anything about a term PCL gets from a BICAN component
+# (WMBO subset / ID range). Such axioms would be a second, older copy of the owner's.
+PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+PREFIX oboInOwl: <http://www.geneontology.org/formats/oboInOwl#>
+
+SELECT DISTINCT ?term ?property WHERE {
+  ?term ?property ?value .
+  FILTER (isIRI(?term) && ?property != rdf:type)
+  FILTER (strstarts(str(?term), "http://purl.obolibrary.org/obo/CL_430")
+          || EXISTS { ?term oboInOwl:inSubset <http://purl.obolibrary.org/obo/cl#BICAN_WMB> })
+}

@@ -1,0 +1,19 @@
+# CL terms owned by a BICAN producer whose *-pcl-comp.owl is merged into PCL (WMBO).
+# PCL gets these terms from the component. CL's base re-exports an older copy, so they are
+# removed from the CL mirror before import extraction: one route per term, no resurrected
+# axioms. Add a subset (and range) for each producer added to pcl-odk.yaml components.
+PREFIX owl: <http://www.w3.org/2002/07/owl#>
+PREFIX oboInOwl: <http://www.geneontology.org/formats/oboInOwl#>
+
+SELECT DISTINCT ?term WHERE {
+  {
+    ?term oboInOwl:inSubset <http://purl.obolibrary.org/obo/cl#BICAN_WMB> .
+  }
+  UNION
+  {
+    # Stopgap: the WMBO ID sub-range (cl-idranges.owl), for CL releases made before
+    # wmbo-cl-comp.owl carried the subset tag. Drop once such a release is mirrored.
+    ?term a owl:Class .
+    FILTER (strstarts(str(?term), "http://purl.obolibrary.org/obo/CL_430"))
+  }
+}
