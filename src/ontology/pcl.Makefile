@@ -47,10 +47,11 @@ mirror-hba: | $(TMPDIR)
 # BOT extraction also pulls all of them in through their EquivalentClasses (cell and
 # 'has exemplar data' value <cell set>). Remove them from the mirror before extraction.
 # Queries the CL mirror only (the terms come from CL); querying merged.owl needs far more memory.
+# Guarded by IMP like the ODK import rules: with IMP=false (e.g. CI QC) there is no mirror.
 $(TMPDIR)/bican_component_terms.txt: $(MIRRORDIR)/cl.owl | $(TMPDIR)
-	$(ROBOT) query -i $< --query ../sparql/bican-component-terms.sparql $@.tsv && \
+	if [ $(IMP) = true ]; then $(ROBOT) query -i $< --query ../sparql/bican-component-terms.sparql $@.tsv && \
 	tail -n +2 $@.tsv | tr -d '<>' | sed '/^$$/d' > $@ && rm $@.tsv && \
-	test -s $@
+	test -s $@; fi
 
 # As the ODK rule, plus the removal above (before extract) and a check afterwards.
 $(IMPORTDIR)/merged_import.owl: $(MIRRORDIR)/merged.owl $(IMPORTDIR)/merged_terms_combined.txt $(TMPDIR)/bican_component_terms.txt
